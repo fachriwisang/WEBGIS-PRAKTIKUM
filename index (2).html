@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analisis Kesesuaian Lahan Pertanian – Kabupaten Sleman</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-deep:   #1a3a1f;
+      --green-mid:    #2d6a35;
+      --green-bright: #4caf50;
+      --green-light:  #a8d5aa;
+      --green-pale:   #e8f5e9;
+      --gold:         #c8a94a;
+      --cream:        #f7f4ef;
+      --text-dark:    #1a2e1b;
+      --text-mid:     #3d5e40;
+      --text-light:   #6b8c6e;
+      --white:        #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 3rem;
+      background: rgba(26, 58, 31, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(76, 175, 80, 0.3);
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .nav-logo .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--green-bright);
+      box-shadow: 0 0 8px var(--green-bright);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.7; }
+    }
+    .nav-logo span {
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--green-light);
+    }
+    .nav-links {
+      display: flex; gap: 2rem; list-style: none;
+    }
+    .nav-links a {
+      text-decoration: none; font-size: 0.82rem; font-weight: 500;
+      color: rgba(168, 213, 170, 0.8); letter-spacing: 0.06em;
+      text-transform: uppercase; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background:
+        linear-gradient(160deg, rgba(26,58,31,0.88) 0%, rgba(45,106,53,0.65) 60%, rgba(76,175,80,0.2) 100%),
+        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600&q=80') center/cover no-repeat;
+      display: flex; align-items: center;
+      padding: 6rem 3rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 120px;
+      background: linear-gradient(to bottom, transparent, var(--cream));
+      pointer-events: none;
+    }
+
+    /* floating grid overlay */
+    .hero-grid {
+      position: absolute; inset: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(76,175,80,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(76,175,80,0.08) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-content {
+      position: relative; z-index: 1; max-width: 800px;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(76,175,80,0.18); border: 1px solid rgba(76,175,80,0.4);
+      border-radius: 2px; padding: 0.35rem 0.85rem;
+      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--green-light);
+      margin-bottom: 1.6rem;
+    }
+    .hero-eyebrow svg { width: 14px; height: 14px; fill: currentColor; }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+      font-weight: 900; line-height: 1.1;
+      color: var(--white);
+      margin-bottom: 1.2rem;
+    }
+    .hero h1 em {
+      font-style: normal; color: var(--green-bright);
+      text-decoration: underline; text-decoration-color: var(--gold);
+      text-underline-offset: 6px; text-decoration-thickness: 2px;
+    }
+    .hero-sub {
+      font-size: 1.05rem; font-weight: 300; line-height: 1.7;
+      color: rgba(255,255,255,0.78); max-width: 520px;
+      margin-bottom: 2.8rem;
+    }
+    .hero-cta {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--green-bright); color: var(--green-deep);
+      padding: 0.85rem 2rem; border-radius: 2px;
+      font-weight: 700; font-size: 0.88rem; letter-spacing: 0.06em;
+      text-transform: uppercase; text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: #66bb6a; transform: translateY(-2px); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      border: 1.5px solid rgba(168,213,170,0.5); color: var(--green-light);
+      padding: 0.85rem 2rem; border-radius: 2px;
+      font-weight: 600; font-size: 0.88rem; letter-spacing: 0.06em;
+      text-transform: uppercase; text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-secondary:hover { border-color: var(--green-bright); color: var(--white); }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      background: var(--green-deep);
+      display: flex; justify-content: center; flex-wrap: wrap; gap: 0;
+      border-top: 1px solid rgba(76,175,80,0.25);
+    }
+    .stat-item {
+      padding: 1.8rem 3.5rem; text-align: center;
+      border-right: 1px solid rgba(76,175,80,0.15);
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700; color: var(--green-bright);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--green-light); margin-top: 0.3rem; font-weight: 500;
+    }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 5rem 3rem; }
+    .section-eyebrow {
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--green-mid);
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 700;
+      color: var(--green-deep); line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+    .section-lead {
+      font-size: 1rem; color: var(--text-mid); line-height: 1.8;
+      max-width: 560px;
+    }
+    .section-header { margin-bottom: 3.5rem; }
+
+    /* ── MAPS GRID ── */
+    .maps-section { background: var(--white); }
+    .maps-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 1.5px;
+      background: var(--green-light);
+      border: 1.5px solid var(--green-light);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .map-card {
+      background: var(--cream);
+      display: flex; flex-direction: column;
+      cursor: pointer; text-decoration: none;
+      transition: filter 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .map-card:hover { filter: brightness(0.94); }
+    .map-card.featured {
+      grid-row: 1 / 3;
+    }
+    .map-thumb {
+      flex: 1; min-height: 200px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; position: relative; overflow: hidden;
+    }
+    .map-card.featured .map-thumb { min-height: 420px; font-size: 5rem; }
+
+    /* Gradient overlays per map type */
+    .thumb-kesesuaian { background: linear-gradient(135deg, #1a3a1f 0%, #2d6a35 40%, #4caf50 80%, #a8d5aa 100%); }
+    .thumb-kelerengan { background: linear-gradient(135deg, #2e4a20 0%, #5a7f3a 50%, #9bc461 100%); }
+    .thumb-curahhujan { background: linear-gradient(135deg, #0d3b5e 0%, #1a6b9a 50%, #4fc3f7 100%); }
+    .thumb-dem        { background: linear-gradient(135deg, #3e2723 0%, #795548 40%, #bcaaa4 80%, #e8d5c4 100%); }
+
+    /* Topographic pattern */
+    .map-thumb::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: repeating-radial-gradient(
+        ellipse at 50% 50%,
+        transparent 0%, transparent 14%, rgba(255,255,255,0.06) 15%, rgba(255,255,255,0.06) 16%
+      );
+      background-size: 120px 80px;
+    }
+    .map-icon {
+      position: relative; z-index: 1; font-size: inherit;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+    }
+    .map-badge {
+      position: absolute; top: 1rem; left: 1rem; z-index: 2;
+      background: rgba(26,58,31,0.85); color: var(--green-light);
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; padding: 0.25rem 0.6rem; border-radius: 2px;
+    }
+    .map-card.featured .map-badge {
+      background: var(--green-bright); color: var(--green-deep);
+    }
+
+    .map-info { padding: 1.1rem 1.3rem 1.3rem; }
+    .map-info h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem; font-weight: 700;
+      color: var(--green-deep); margin-bottom: 0.3rem;
+    }
+    .map-card.featured .map-info h3 { font-size: 1.3rem; }
+    .map-info p {
+      font-size: 0.8rem; color: var(--text-light); line-height: 1.6;
+    }
+    .map-arrow {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.75rem; font-weight: 600; color: var(--green-mid);
+      margin-top: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .map-arrow svg { width: 14px; height: 14px; transition: transform 0.2s; }
+    .map-card:hover .map-arrow svg { transform: translateX(4px); }
+
+    /* ── ABOUT / METODOLOGI ── */
+    .about-section {
+      background: var(--green-pale);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5rem;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-diagram {
+      width: 100%; aspect-ratio: 1;
+      max-width: 380px; margin: auto;
+    }
+    .about-diagram svg { width: 100%; height: 100%; }
+
+    .steps { display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem; }
+    .step {
+      display: flex; gap: 1.2rem; align-items: flex-start;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--green-deep); color: var(--green-bright);
+      font-weight: 700; font-size: 0.85rem;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+    }
+    .step-body h4 { font-size: 0.9rem; font-weight: 600; color: var(--green-deep); margin-bottom: 0.2rem; }
+    .step-body p  { font-size: 0.82rem; color: var(--text-light); line-height: 1.6; }
+
+    /* ── LEGENDA KESESUAIAN ── */
+    .legend-section { background: var(--white); }
+    .legend-cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;
+    }
+    .legend-card {
+      border-radius: 3px; overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+    .legend-swatch { height: 6px; }
+    .legend-body { padding: 1rem 1.2rem; }
+    .legend-body h4 { font-size: 0.88rem; font-weight: 700; color: var(--green-deep); margin-bottom: 0.2rem; }
+    .legend-body p  { font-size: 0.78rem; color: var(--text-light); line-height: 1.5; }
+    .swatch-s1 { background: #1a8032; }
+    .swatch-s2 { background: #4caf50; }
+    .swatch-s3 { background: #a5d6a7; }
+    .swatch-n  { background: #ef9a9a; }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--green-deep);
+      padding: 3rem 3rem 2rem;
+      display: flex; flex-direction: column; gap: 2rem;
+    }
+    .footer-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      flex-wrap: wrap; gap: 2rem;
+    }
+    .footer-brand h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; color: var(--white); margin-bottom: 0.4rem;
+    }
+    .footer-brand p { font-size: 0.82rem; color: var(--green-light); line-height: 1.6; max-width: 320px; }
+    .footer-links { display: flex; gap: 2.5rem; flex-wrap: wrap; }
+    .footer-links a {
+      font-size: 0.82rem; color: var(--green-light); text-decoration: none;
+      letter-spacing: 0.05em; transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--white); }
+    .footer-bottom {
+      border-top: 1px solid rgba(76,175,80,0.2);
+      padding-top: 1.5rem;
+      font-size: 0.75rem; color: var(--text-light);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      section { padding: 4rem 1.5rem; }
+      .maps-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+      .map-card.featured { grid-row: auto; }
+      .about-section { grid-template-columns: 1fr; gap: 2.5rem; }
+      .stats-strip { gap: 0; }
+      .stat-item { padding: 1.2rem 1.5rem; border-right: none; border-bottom: 1px solid rgba(76,175,80,0.15); }
+      footer { padding: 2.5rem 1.5rem 1.5rem; }
+      .footer-top { flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, .dot { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="dot"></div>
+    <span>SIG Sleman</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#peta">Peta</a></li>
+    <li><a href="#metode">Metodologi</a></li>
+    <li><a href="#legenda">Legenda</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      Kabupaten Sleman, D.I. Yogyakarta
+    </div>
+    <h1>
+      Analisis Kesesuaian<br/>
+      <em>Lahan Pertanian</em>
+    </h1>
+    <p class="hero-sub">
+      Pemetaan berbasis SIG untuk menentukan zona kesesuaian lahan pertanian
+      di Kabupaten Sleman — mengintegrasikan data kelerengan, curah hujan,
+      dan elevasi wilayah.
+    </p>
+    <div class="hero-cta">
+      <a href="#peta" class="btn-primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+        Lihat Semua Peta
+      </a>
+      <a href="#metode" class="btn-secondary">
+        Metodologi →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-item">
+    <div class="stat-num">574</div>
+    <div class="stat-label">km² Luas Wilayah</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">17</div>
+    <div class="stat-label">Kecamatan</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4</div>
+    <div class="stat-label">Layer Parameter</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">4</div>
+    <div class="stat-label">Kelas Kesesuaian</div>
+  </div>
+</div>
+
+<!-- PETA GRID -->
+<section class="maps-section" id="peta">
+  <div class="section-header">
+    <p class="section-eyebrow">Peta Interaktif</p>
+    <h2 class="section-title">Pilih Peta yang Ingin Dieksplorasi</h2>
+    <p class="section-lead">Klik salah satu peta di bawah untuk membuka tampilan interaktif berbasis QGIS2Web.</p>
+  </div>
+
+  <div class="maps-grid">
+
+    <!-- FEATURED: Kesesuaian -->
+    <a class="map-card featured" href="kesesuaian/index.html">
+      <div class="map-thumb thumb-kesesuaian">
+        <div class="map-badge">★ Hasil Akhir</div>
+        <span class="map-icon">🗺️</span>
+      </div>
+      <div class="map-info">
+        <h3>Peta Kesesuaian Lahan</h3>
+        <p>Peta hasil akhir yang menggabungkan seluruh parameter — menampilkan zona S1, S2, S3, dan N untuk pertanian di Kabupaten Sleman.</p>
+        <div class="map-arrow">
+          Buka Peta
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+    </a>
+
+    <!-- Kelerengan -->
+    <a class="map-card" href="kelerengan/index.html">
+      <div class="map-thumb thumb-kelerengan">
+        <div class="map-badge">Parameter</div>
+        <span class="map-icon">⛰️</span>
+      </div>
+      <div class="map-info">
+        <h3>Peta Kelerengan</h3>
+        <p>Klasifikasi kemiringan lereng berdasarkan data topografi wilayah.</p>
+        <div class="map-arrow">
+          Buka
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+    </a>
+
+    <!-- Curah Hujan -->
+    <a class="map-card" href="curahhujan/index.html">
+      <div class="map-thumb thumb-curahhujan">
+        <div class="map-badge">Parameter</div>
+        <span class="map-icon">🌧️</span>
+      </div>
+      <div class="map-info">
+        <h3>Peta Curah Hujan</h3>
+        <p>Distribusi curah hujan tahunan di seluruh wilayah Kabupaten Sleman.</p>
+        <div class="map-arrow">
+          Buka
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+    </a>
+
+    <!-- DEM -->
+    <a class="map-card" href="elevasi/index.html">
+      <div class="map-thumb thumb-dem">
+        <div class="map-badge">Parameter</div>
+        <span class="map-icon">📡</span>
+      </div>
+      <div class="map-info">
+        <h3>Peta DEM (Elevasi)</h3>
+        <p>Digital Elevation Model menampilkan ketinggian wilayah dari permukaan laut.</p>
+        <div class="map-arrow">
+          Buka
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </div>
+      </div>
+    </a>
+
+    <!-- Curah Hujan kanan bawah diisi kosong — BISA tambah peta baru -->
+
+  </div>
+</section>
+
+<!-- METODOLOGI -->
+<section class="about-section" id="metode">
+  <div class="about-visual">
+    <!-- SVG Diagram Overlay Analysis -->
+    <div class="about-diagram">
+      <svg viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.18"/></filter>
+        </defs>
+        <!-- Layers stacked -->
+        <rect x="60" y="240" width="240" height="38" rx="4" fill="#4caf50" opacity="0.9" filter="url(#shadow)"/>
+        <text x="180" y="264" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#1a3a1f">Kesesuaian Lahan (Hasil)</text>
+
+        <rect x="60" y="185" width="240" height="38" rx="4" fill="#66bb6a" opacity="0.75" filter="url(#shadow)"/>
+        <text x="180" y="209" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#1a3a1f">Kelerengan</text>
+
+        <rect x="60" y="130" width="240" height="38" rx="4" fill="#4fc3f7" opacity="0.8" filter="url(#shadow)"/>
+        <text x="180" y="154" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#0d3b5e">Curah Hujan</text>
+
+        <rect x="60" y="75" width="240" height="38" rx="4" fill="#a1887f" opacity="0.85" filter="url(#shadow)"/>
+        <text x="180" y="99" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#3e2723">DEM / Elevasi</text>
+
+        <!-- Overlay arrows -->
+        <g fill="none" stroke="#2d6a35" stroke-width="1.5" stroke-dasharray="4 3">
+          <line x1="180" y1="113" x2="180" y2="128"/>
+          <line x1="180" y1="168" x2="180" y2="183"/>
+          <line x1="180" y1="223" x2="180" y2="238"/>
+        </g>
+        <g fill="#2d6a35">
+          <polygon points="180,128 176,120 184,120"/>
+          <polygon points="180,183 176,175 184,175"/>
+          <polygon points="180,238 176,230 184,230"/>
+        </g>
+
+        <!-- Label "Overlay" -->
+        <text x="195" y="125" font-family="Inter,sans-serif" font-size="9" fill="#6b8c6e" letter-spacing="0.1em">OVERLAY</text>
+        <text x="195" y="180" font-family="Inter,sans-serif" font-size="9" fill="#6b8c6e" letter-spacing="0.1em">OVERLAY</text>
+        <text x="195" y="235" font-family="Inter,sans-serif" font-size="9" fill="#6b8c6e" letter-spacing="0.1em">HASIL</text>
+
+        <!-- Title -->
+        <text x="180" y="48" text-anchor="middle" font-family="Playfair Display,serif" font-size="14" font-weight="700" fill="#1a3a1f">Proses Overlay Analisis</text>
+        <text x="180" y="64" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" fill="#6b8c6e">Weighted Overlay Method</text>
+      </svg>
+    </div>
+  </div>
+
+  <div>
+    <p class="section-eyebrow">Metodologi</p>
+    <h2 class="section-title">Bagaimana Analisis Ini Dilakukan?</h2>
+    <p class="section-lead">Analisis kesesuaian lahan menggunakan metode overlay berbobot (weighted overlay) berbasis Sistem Informasi Geografis (SIG).</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Pengumpulan Data</h4>
+          <p>Data DEM, curah hujan, dan kelerengan dikumpulkan dari sumber resmi dan diolah ke dalam format raster GeoTIFF.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Klasifikasi Parameter</h4>
+          <p>Setiap layer diklasifikasikan berdasarkan kriteria kesesuaian lahan pertanian menurut standar FAO.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Overlay & Pembobotan</h4>
+          <p>Layer-layer dioverlay dengan bobot yang ditentukan untuk menghasilkan peta kesesuaian lahan akhir.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Visualisasi Web</h4>
+          <p>Hasil diekspor ke format web interaktif menggunakan plugin QGIS2Web berbasis Leaflet.js.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEGENDA -->
+<section class="legend-section" id="legenda">
+  <div class="section-header">
+    <p class="section-eyebrow">Kelas Kesesuaian</p>
+    <h2 class="section-title">Legenda Peta Kesesuaian Lahan</h2>
+    <p class="section-lead">Empat kelas kesesuaian lahan berdasarkan metode evaluasi lahan FAO.</p>
+  </div>
+  <div class="legend-cards">
+    <div class="legend-card">
+      <div class="legend-swatch swatch-s1"></div>
+      <div class="legend-body">
+        <h4>S1 – Sangat Sesuai</h4>
+        <p>Lahan tidak memiliki faktor pembatas berarti. Hasil pertanian optimal dapat dicapai tanpa input tambahan.</p>
+      </div>
+    </div>
+    <div class="legend-card">
+      <div class="legend-swatch swatch-s2"></div>
+      <div class="legend-body">
+        <h4>S2 – Cukup Sesuai</h4>
+        <p>Terdapat faktor pembatas ringan yang sedikit mempengaruhi produktivitas, namun masih layak untuk pertanian.</p>
+      </div>
+    </div>
+    <div class="legend-card">
+      <div class="legend-swatch swatch-s3"></div>
+      <div class="legend-body">
+        <h4>S3 – Sesuai Marjinal</h4>
+        <p>Faktor pembatas cukup berat. Produktivitas lebih rendah dan memerlukan input tambahan yang lebih besar.</p>
+      </div>
+    </div>
+    <div class="legend-card">
+      <div class="legend-swatch swatch-n"></div>
+      <div class="legend-body">
+        <h4>N – Tidak Sesuai</h4>
+        <p>Faktor pembatas sangat berat sehingga lahan tidak direkomendasikan untuk kegiatan pertanian.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <h2>SIG Kesesuaian Lahan</h2>
+      <p>Analisis Kesesuaian Lahan Pertanian Kabupaten Sleman menggunakan teknologi Sistem Informasi Geografis berbasis web.</p>
+    </div>
+    <div class="footer-links">
+      <a href="#peta">Peta Interaktif</a>
+      <a href="#metode">Metodologi</a>
+      <a href="#legenda">Legenda</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>Kabupaten Sleman, D.I. Yogyakarta</span>
+    <span>Dibuat dengan QGIS &amp; QGIS2Web</span>
+  </div>
+</footer>
+
+</body>
+</html>
